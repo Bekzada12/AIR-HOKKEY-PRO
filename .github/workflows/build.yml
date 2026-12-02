@@ -1,0 +1,28 @@
+name: Build AIR HOCKEY PRO APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Кодты жүктеу
+        uses: actions/checkout@v4
+
+      - name: Қажетті бағдарламаларды орнату
+        run: |
+          sudo apt update
+          sudo apt install -y python3-pip git zip unzip openjdk-17-jdk
+          pip install buildozer cython
+
+      - name: APK жасау
+        run: |
+          buildozer android debug
+
+      - name: APK файлын сақтау
+        uses: actions/upload-artifact@v4
+        with:
+          name: AIR-HOCKEY-PRO-APK
+          path: bin/*.apk
