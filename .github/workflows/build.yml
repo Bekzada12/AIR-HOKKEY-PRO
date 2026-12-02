@@ -15,15 +15,32 @@ jobs:
         run: |
           sudo apt update
           sudo apt install -y python3-pip git zip unzip openjdk-17-jdk
-          pip install buildozer cython
+          pip install --user buildozer cython
 
-      - name: APK жасау
+      - name: Android ортасын дайындау
         run: |
-          buildozer android debug
+          mkdir -p ~/.android
+          touch ~/.android/repositories.cfg
         env:
           JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
 
+      - name: APK жасау
+        run: |
+          buildozer -v android debug 2>&1 | tee build.log
+        env:
+          JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+          PATH: /home/runner/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+      - name: Құрастыру журналын сақтау
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: BUILD-LOG
+          path: build.log
+          if-no-files-found: ignore
+
       - name: APK файлын сақтау
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: AIR-HOCKEY-PRO-APK
